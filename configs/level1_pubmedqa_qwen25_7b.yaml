@@ -1,0 +1,33 @@
+run_name: level1_pubmedqa_qwen25_7b
+seed: 42
+output_root: outputs/runs
+
+dataset:
+  hf_id: qiaojin/PubMedQA
+  subset: pqa_labeled
+  cache_dir: .hf_cache/datasets
+  train_size: 180
+  val_size: 60
+  test_size: 120
+
+retrieval:
+  top_k: 5
+  generation_top_k: 3
+  max_doc_chars: 900
+  min_doc_chars: 120
+
+generation:
+  model_name: Qwen/Qwen2.5-7B-Instruct
+  local_model_path: /home/machenhao/TUS/NLP/models/Qwen2.5-7B-Instruct
+  max_new_tokens: 48
+  temperature: 0.0
+  device: cuda
+
+risk_model:
+  use_xgboost: true
+  calibration_cv: 3
+  random_state: 42
+
+artifacts:
+  normalized_dataset: data/processed/pubmedqa_labeled_normalized.jsonl
+  corpus_dump: data/processed/pubmedqa_labeled_corpus.jsonl

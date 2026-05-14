@@ -1,0 +1,52 @@
+experiment:
+  stage_label: MedQA Skeleton
+
+run_name: medqa_skeleton
+seed: 42
+output_root: outputs/runs
+
+dataset:
+  task: medqa
+  hf_id: bigbio/med_qa
+  subset: med_qa_en_4options_bigbio_qa
+  cache_dir: .hf_cache/datasets
+  local_medqa_root: /home/machenhao/TUS/NLP/data/raw/medqa_data_clean
+  train_size: 180
+  val_size: 60
+  test_size: 120
+
+retrieval:
+  risk_corpus_mode: dataset_only
+  generation_corpus_mode: dataset_only
+  mode: bm25
+  rerank_strategy: none
+  generation_mode: bm25
+  generation_rerank_strategy: none
+  top_k: 8
+  generation_top_k: 3
+  max_doc_chars: 500
+  min_doc_chars: 120
+
+generation:
+  model_name: Qwen/Qwen2.5-7B-Instruct
+  local_model_path: /home/machenhao/TUS/NLP/models/Qwen2.5-7B-Instruct
+  inference_mode: choice_scoring
+  evidence_selection_mode: documents
+  answer_choices:
+    - "a"
+    - "b"
+    - "c"
+    - "d"
+  max_new_tokens: 16
+  temperature: 0.0
+  device: cuda
+
+risk_model:
+  label: tracerag_medqa_skeleton
+  use_xgboost: true
+  calibration_cv: 3
+  random_state: 42
+
+artifacts:
+  normalized_dataset: data/processed/medqa_normalized.jsonl
+  corpus_dump: data/processed/medqa_corpus_dump.jsonl

@@ -1,0 +1,54 @@
+experiment:
+  stage_label: PubMedQA MedCPT Skeleton
+
+run_name: pubmedqa_medcpt_skeleton
+seed: 42
+output_root: outputs/runs
+
+dataset:
+  task: pubmedqa
+  hf_id: qiaojin/PubMedQA
+  subset: pqa_labeled
+  cache_dir: .hf_cache/datasets
+  train_size: 180
+  val_size: 60
+  test_size: 120
+
+retrieval:
+  risk_corpus_mode: dataset_only
+  generation_corpus_mode: dataset_only
+  mode: medcpt
+  rerank_strategy: none
+  generation_mode: medcpt
+  generation_rerank_strategy: none
+  medcpt_query_model_path: /home/machenhao/.cache/huggingface/hub/models--ncbi--MedCPT-Query-Encoder/snapshots/d83a36cc6b8e3a5c5e9d9d6ba156808c1643dcbc
+  medcpt_article_model_path: /home/machenhao/.cache/huggingface/hub/models--ncbi--MedCPT-Article-Encoder/snapshots/d05a736da4bb84ee4057b7f7999485be6ed85465
+  dense_embedding_cache_path: data/processed/pubmedqa_medcpt_embeddings.npy
+  generation_dense_embedding_cache_path: data/processed/pubmedqa_medcpt_embeddings.npy
+  top_k: 5
+  generation_top_k: 3
+  max_doc_chars: 500
+  min_doc_chars: 120
+
+generation:
+  model_name: Qwen/Qwen2.5-7B-Instruct
+  local_model_path: /home/machenhao/TUS/NLP/models/Qwen2.5-7B-Instruct
+  inference_mode: choice_scoring
+  evidence_selection_mode: documents
+  answer_choices:
+    - "yes"
+    - "no"
+    - "maybe"
+  max_new_tokens: 48
+  temperature: 0.0
+  device: cuda
+
+risk_model:
+  label: tracerag_medcpt_skeleton
+  use_xgboost: true
+  calibration_cv: 3
+  random_state: 42
+
+artifacts:
+  normalized_dataset: data/processed/pubmedqa_labeled_normalized.jsonl
+  corpus_dump: data/processed/pubmedqa_medcpt_corpus_dump.jsonl

@@ -1,0 +1,51 @@
+experiment:
+  stage_label: Answer Quality Dense Rerank Soft
+
+run_name: answer_quality_internal_dense_rerank_soft
+seed: 42
+output_root: outputs/runs
+
+dataset:
+  hf_id: qiaojin/PubMedQA
+  subset: pqa_labeled
+  cache_dir: .hf_cache/datasets
+  train_size: 180
+  val_size: 60
+  test_size: 120
+
+retrieval:
+  risk_corpus_mode: dataset_only
+  generation_corpus_mode: dataset_only
+  mode: bm25
+  rerank_strategy: none
+  generation_mode: bm25
+  generation_rerank_strategy: dense_rescore
+  dense_model_path: /home/machenhao/.cache/huggingface/hub/models--sentence-transformers--all-mpnet-base-v2/snapshots/e8c3b32edf5434bc2275fc9bab85f82640a19130
+  generation_dense_embedding_cache_path: data/processed/pubmedqa_internal_generation_embeddings.npy
+  top_k: 8
+  generation_top_k: 3
+  max_doc_chars: 500
+  min_doc_chars: 120
+
+generation:
+  model_name: Qwen/Qwen2.5-7B-Instruct
+  local_model_path: /home/machenhao/TUS/NLP/models/Qwen2.5-7B-Instruct
+  inference_mode: choice_scoring
+  evidence_selection_mode: support_passages
+  answer_choices:
+    - "yes"
+    - "no"
+    - "maybe"
+  max_new_tokens: 48
+  temperature: 0.0
+  device: cuda
+
+risk_model:
+  label: tracerag_tier1plus2_internal_dense_soft
+  use_xgboost: true
+  calibration_cv: 3
+  random_state: 42
+
+artifacts:
+  normalized_dataset: data/processed/pubmedqa_labeled_normalized.jsonl
+  corpus_dump: data/processed/pubmedqa_internal_dense_soft_corpus_dump.jsonl
